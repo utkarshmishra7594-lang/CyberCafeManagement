@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {% if is_edit %}Edit Workstation #{{ computer.computer_id }}{% else %}Add Workstation{% endif %} - CyberHub
+{% endblock %}
+
+{% block header_title %}
+  {% if is_edit %}Edit Workstation Details{% else %}Add New Workstation{% endif %}
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+        </svg>
+        {% if is_edit %}Update Workstation #{{ computer.computer_id }}{% else %}Add Workstation Form{% endif %}
+      </div>
+      <a href="{{ url_for('computers') }}" class="btn btn-secondary btn-sm">&larr; Back to Computers</a>
+    </div>
+
+    <div class="card-body">
+      <form method="POST">
+        <div class="form-group">
+          <label class="form-label" for="computer_name">Computer Name / Identifier <span style="color: var(--cyber-red);">*</span></label>
+          <input type="text" id="computer_name" name="computer_name" class="form-control" placeholder="e.g. PC-01, VIP-PC-01" value="{{ computer.computer_name if is_edit else '' }}" required autofocus>
+          <small style="color: var(--text-dim); font-size: 0.78rem;">Must be unique across all workstations.</small>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="specifications">Hardware Specifications</label>
+          <input type="text" id="specifications" name="specifications" class="form-control" placeholder="e.g. Intel Core i5-12400, 16GB RAM, RTX 3060" value="{{ computer.specifications if is_edit and computer.specifications else '' }}">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="hourly_rate">Hourly Rate (₹ / Hour) <span style="color: var(--cyber-red);">*</span></label>
+          <input type="number" step="0.50" min="1.00" id="hourly_rate" name="hourly_rate" class="form-control" placeholder="40.00" value="{{ computer.hourly_rate if is_edit else '40.00' }}" required>
+        </div>
+
+        {% if is_edit %}
+        <div class="form-group">
+          <label class="form-label" for="status">Workstation Status <span style="color: var(--cyber-red);">*</span></label>
+          <select id="status" name="status" class="form-select" required>
+            <option value="Available" {% if computer.status == 'Available' %}selected{% endif %}>Available</option>
+            <option value="Occupied" {% if computer.status == 'Occupied' %}selected{% endif %}>Occupied</option>
+            <option value="Maintenance" {% if computer.status == 'Maintenance' %}selected{% endif %}>Maintenance</option>
+          </select>
+          <small style="color: var(--text-dim); font-size: 0.78rem;">Setting to Maintenance is blocked if an active session is currently running.</small>
+        </div>
+        {% endif %}
+
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">
+            {% if is_edit %}Update Workstation{% else %}Save Workstation{% endif %}
+          </button>
+          <a href="{{ url_for('computers') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

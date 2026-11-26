@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Start Session - CyberHub Management{% endblock %}
+{% block header_title %}Allocate Workstation Session{% endblock %}
+
+{% block content %}
+<div style="max-width: 650px; margin: 0 auto;">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyber-cyan)" stroke-width="2">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        Start Customer Session
+      </div>
+      <a href="{{ url_for('sessions') }}" class="btn btn-secondary btn-sm">&larr; Back to Sessions</a>
+    </div>
+
+    <div class="card-body">
+      {% if not computers %}
+      <div class="alert alert-warning">
+        <strong>Notice:</strong> No computers are currently in <strong>Available</strong> status. You must free up an occupied PC or <a href="{{ url_for('add_computer') }}" style="color: inherit; text-decoration: underline;">add a new workstation</a> first.
+      </div>
+      {% endif %}
+
+      {% if not customers %}
+      <div class="alert alert-warning">
+        <strong>Notice:</strong> No customers are registered yet. Please <a href="{{ url_for('add_customer') }}" style="color: inherit; text-decoration: underline;">register a customer first</a> before starting a session.
+      </div>
+      {% endif %}
+
+      <form method="POST">
+        <!-- 1. Customer Select -->
+        <div class="form-group">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+            <label class="form-label" for="customer_id" style="margin-bottom: 0;">Select Customer <span style="color: var(--cyber-red);">*</span></label>
+            <a href="{{ url_for('add_customer') }}" style="font-size: 0.8rem; color: var(--cyber-cyan); text-decoration: none;">+ Register New Customer</a>
+          </div>
+          <select id="customer_id" name="customer_id" class="form-select" required {% if not customers %}disabled{% endif %}>
+            <option value="">-- Choose Customer --</option>
+            {% for c in customers %}
+              <option value="{{ c.customer_id }}">{{ c.name }} (Phone: {{ c.phone }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- 2. Available Computer Select -->
+        <div class="form-group">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+            <label class="form-label" for="computer_id" style="margin-bottom: 0;">Select Available Workstation <span style="color: var(--cyber-red);">*</span></label>
+            <a href="{{ url_for('add_computer') }}" style="font-size: 0.8rem; color: var(--cyber-cyan); text-decoration: none;">+ Add Workstation</a>
+          </div>
+          <select id="computer_id" name="computer_id" class="form-select" required {% if not computers %}disabled{% endif %}>
+            <option value="">-- Choose Workstation --</option>
+            {% for comp in computers %}
+              <option value="{{ comp.computer_id }}">
+                {{ comp.computer_name }} — ₹{{ "%.2f"|format(comp.hourly_rate) }}/hr ({{ comp.specifications or 'Standard' }})
+              </option>
+            {% endfor %}
+          </select>
+          <small style="color: var(--text-dim); font-size: 0.78rem;">Only workstations with 'Available' status from vw_available_computers are listed.</small>
+        </div>
+
+        <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 1rem; margin: 1.5rem 0; font-size: 0.85rem; color: var(--text-muted);">
+          <strong style="color: var(--text-main);">DBMS Business Rules Enforced:</strong>
+          <ul style="margin-left: 1.25rem; margin-top: 0.35rem; line-height: 1.5;">
+            <li>Customer and workstation must both exist in the database.</li>
+            <li>Computer status is updated to <strong>Occupied</strong> atomically via MySQL transaction.</li>
+            <li>A customer cannot start a new session while already having an active session running.</li>
+          </ul>
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;" {% if not computers or not customers %}disabled{% endif %}>
+            Start Session Now
+          </button>
+          <a href="{{ url_for('sessions') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

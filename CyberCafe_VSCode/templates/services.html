@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Aux Services - CyberHub Management{% endblock %}
+{% block header_title %}Auxiliary Cyber Services & Orders{% endblock %}
+
+{% block content %}
+<div class="form-row" style="margin-bottom: 1.75rem;">
+  <!-- Add New Service Catalog Item -->
+  <div class="card" style="margin-bottom: 0;">
+    <div class="card-header">
+      <div class="card-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Add Service to Catalog
+      </div>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('add_service') }}">
+        <div class="form-group">
+          <label class="form-label" for="service_name">Service Name <span style="color: var(--cyber-red);">*</span></label>
+          <input type="text" id="service_name" name="service_name" class="form-control" placeholder="e.g. Spiral Binding, Photo Print" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="price">Price (₹ per unit) <span style="color: var(--cyber-red);">*</span></label>
+          <input type="number" step="0.50" min="0.50" id="price" name="price" class="form-control" placeholder="10.00" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm" style="width: 100%;">Save Service Item</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Service Order Form -->
+  <div class="card" style="margin-bottom: 0;">
+    <div class="card-header">
+      <div class="card-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyber-cyan)" stroke-width="2">
+          <polyline points="6 9 6 2 18 2 18 9"></polyline>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+        </svg>
+        Place Service Order
+      </div>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('create_service_order') }}">
+        <div class="form-group">
+          <label class="form-label" for="customer_id">Select Customer <span style="color: var(--cyber-red);">*</span></label>
+          <select id="customer_id" name="customer_id" class="form-select" required {% if not customers %}disabled{% endif %}>
+            <option value="">-- Choose Customer --</option>
+            {% for c in customers %}
+              <option value="{{ c.customer_id }}">{{ c.name }} ({{ c.phone }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="service_id">Service <span style="color: var(--cyber-red);">*</span></label>
+            <select id="service_id" name="service_id" class="form-select" required {% if not services %}disabled{% endif %}>
+              <option value="">-- Choose Service --</option>
+              {% for s in services %}
+                <option value="{{ s.service_id }}">{{ s.service_name }} (₹{{ "%.2f"|format(s.price) }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="quantity">Quantity <span style="color: var(--cyber-red);">*</span></label>
+            <input type="number" id="quantity" name="quantity" min="1" value="1" class="form-control" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-success btn-sm" style="width: 100%; margin-top: 1.25rem;" {% if not customers or not services %}disabled{% endif %}>
+          Record & Calculate Order Charges
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Active Services Catalog Table -->
+<div class="card" style="margin-bottom: 1.75rem;">
+  <div class="card-header">
+    <div class="card-title">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+      </svg>
+      Available Services Catalog
+    </div>
+    <span class="badge badge-active">{{ services|length }} Services</span>
+  </div>
+  <div class="card-body" style="padding: 0;">
+    {% if services %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Service Name</th>
+            <th>Unit Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in services %}
+          <tr>
+            <td><strong>#{{ s.service_id }}</strong></td>
+            <td style="font-weight: 600;">{{ s.service_name }}</td>
+            <td style="font-weight: 700; color: var(--cyber-cyan);">₹{{ "%.2f"|format(s.price) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <p>No services defined yet. Use the form above to add printing, scanning, photocopy, etc.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Recent Service Orders Table -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+      </svg>
+      Service Orders History
+    </div>
+    <span class="badge badge-active">{{ orders|length }} Orders</span>
+  </div>
+  <div class="card-body" style="padding: 0;">
+    {% if orders %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Service</th>
+            <th>Unit Price</th>
+            <th>Quantity</th>
+            <th>Total Amount</th>
+            <th>Order Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in orders %}
+          <tr>
+            <td><strong>#ORD-{{ o.order_id }}</strong></td>
+            <td>
+              <div style="font-weight: 600;">{{ o.customer_name }}</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted);">{{ o.customer_phone }}</div>
+            </td>
+            <td><span class="badge badge-available">{{ o.service_name }}</span></td>
+            <td>₹{{ "%.2f"|format(o.unit_price) }}</td>
+            <td><strong>{{ o.quantity }}</strong></td>
+            <td style="font-weight: 700; color: var(--cyber-cyan); font-size: 0.95rem;">₹{{ "%.2f"|format(o.total_amount) }}</td>
+            <td style="color: var(--text-muted); font-size: 0.8rem;">
+              {{ o.order_time.strftime('%Y-%m-%d %H:%M') if o.order_time else 'N/A' }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <h4>No Service Orders Found</h4>
+      <p>No records found. Add your first record using the order form above.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

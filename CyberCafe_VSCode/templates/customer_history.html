@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Customer History - {{ customer.name }}{% endblock %}
+{% block header_title %}Customer Usage & Payment History{% endblock %}
+
+{% block content %}
+<!-- Customer Information Header -->
+<div class="card" style="margin-bottom: 1.5rem;">
+  <div class="card-body" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h2 style="font-size: 1.4rem; font-weight: 700; color: var(--text-main);">{{ customer.name }}</h2>
+      <div style="display: flex; gap: 1.5rem; color: var(--text-muted); font-size: 0.88rem; margin-top: 0.4rem;">
+        <div>Phone: <code style="color: var(--cyber-cyan);">{{ customer.phone }}</code></div>
+        <div>Email: <span>{{ customer.email or 'N/A' }}</span></div>
+        <div>Customer ID: <strong>#{{ customer.customer_id }}</strong></div>
+      </div>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="{{ url_for('start_session') }}" class="btn btn-primary btn-sm">Start New Session</a>
+      <a href="{{ url_for('customers') }}" class="btn btn-secondary btn-sm">&larr; Back to List</a>
+    </div>
+  </div>
+</div>
+
+<!-- History Table (From vw_customer_history via sp_get_customer_history) -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 6 12 12 16 14"></polyline>
+      </svg>
+      Recorded Sessions & Associated Payments
+    </div>
+  </div>
+
+  <div class="card-body" style="padding: 0;">
+    {% if history %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Session</th>
+            <th>Computer</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Duration</th>
+            <th>Bill Amount</th>
+            <th>Session Status</th>
+            <th>Payment Status</th>
+            <th>Method</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for h in history %}
+          <tr>
+            <td><strong>#SESS-{{ h.session_id }}</strong></td>
+            <td><span class="badge badge-available">{{ h.computer_name }}</span></td>
+            <td>{{ h.start_time.strftime('%Y-%m-%d %H:%M') if h.start_time else 'N/A' }}</td>
+            <td>{{ h.end_time.strftime('%Y-%m-%d %H:%M') if h.end_time else 'Running' }}</td>
+            <td>{{ h.duration_minutes }} mins</td>
+            <td style="font-weight: 700; color: var(--cyber-cyan);">₹{{ "%.2f"|format(h.session_amount or 0.0) }}</td>
+            <td>
+              {% if h.session_status == 'Active' %}
+                <span class="badge badge-active">Active</span>
+              {% elif h.session_status == 'Completed' %}
+                <span class="badge badge-completed">Completed</span>
+              {% else %}
+                <span class="badge badge-maintenance">{{ h.session_status }}</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if h.payment_status == 'Paid' %}
+                <span class="badge badge-paid">Paid</span>
+              {% else %}
+                <span class="badge badge-pending">Pending</span>
+              {% endif %}
+            </td>
+            <td>{{ h.payment_method or '—' }}</td>
+            <td>
+              <a href="{{ url_for('billing', session_id=h.session_id) }}" class="btn btn-secondary btn-sm">View Bill</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <h4>No History Recorded</h4>
+      <p>No records found. Add your first record for this customer.</p>
+      <a href="{{ url_for('start_session') }}" class="btn btn-primary btn-sm">Start First Session</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

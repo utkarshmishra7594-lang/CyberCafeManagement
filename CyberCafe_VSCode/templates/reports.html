@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - CyberHub Management{% endblock %}
+{% block header_title %}Financial & Usage Reports{% endblock %}
+
+{% block content %}
+<!-- Daily Report Section -->
+<div class="card" style="margin-bottom: 2rem;">
+  <div class="card-header" style="flex-wrap: wrap; gap: 1rem;">
+    <div class="card-title">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyber-cyan)" stroke-width="2">
+        <line x1="18" y1="20" x2="18" y2="10"></line>
+        <line x1="12" y1="20" x2="12" y2="4"></line>
+        <line x1="6" y1="20" x2="6" y2="14"></line>
+      </svg>
+      Daily Revenue & Usage Report (sp_get_daily_report)
+    </div>
+
+    <!-- Date Selector Form -->
+    <form method="GET" action="{{ url_for('reports') }}" style="display: flex; gap: 0.5rem; align-items: center;">
+      <label class="form-label" for="reportDate" style="margin-bottom: 0;">Date:</label>
+      <input type="date" id="reportDate" name="date" value="{{ selected_date }}" class="form-control" style="width: auto;">
+      <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+    </form>
+  </div>
+
+  <div class="card-body">
+    <div class="kpi-grid">
+      <!-- Total Daily Revenue -->
+      <div class="kpi-card cyan">
+        <div>
+          <div class="kpi-title">Total Daily Revenue</div>
+          <div class="kpi-value">₹{{ "%.2f"|format(daily.total_revenue or 0.0) }}</div>
+        </div>
+        <div class="kpi-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--cyber-cyan)" stroke-width="2">
+            <line x1="12" y1="1" x2="12" y2="23"></line>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Completed Sessions -->
+      <div class="kpi-card green">
+        <div>
+          <div class="kpi-title">Completed Sessions</div>
+          <div class="kpi-value">{{ daily.completed_sessions_count or 0 }}</div>
+        </div>
+        <div class="kpi-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--cyber-green)" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Total Computer Usage Minutes -->
+      <div class="kpi-card purple">
+        <div>
+          <div class="kpi-title">Computer Usage</div>
+          <div class="kpi-value">{{ daily.total_usage_minutes or 0 }} <span style="font-size: 1rem; color: var(--text-dim);">mins</span></div>
+        </div>
+        <div class="kpi-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Service Orders Revenue -->
+      <div class="kpi-card amber">
+        <div>
+          <div class="kpi-title">Aux Services Revenue</div>
+          <div class="kpi-value">₹{{ "%.2f"|format(daily.service_revenue or 0.0) }}</div>
+        </div>
+        <div class="kpi-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--cyber-amber)" stroke-width="2">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Revenue Breakdown by Payment Method -->
+    <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem;">
+      <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.75rem;">
+        Session Payments Breakdown for {{ selected_date }}
+      </h4>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+        <div>
+          <div style="font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase;">Cash Collected</div>
+          <div style="font-size: 1.3rem; font-weight: 700; color: var(--cyber-green);">₹{{ "%.2f"|format(daily.cash_revenue or 0.0) }}</div>
+        </div>
+        <div>
+          <div style="font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase;">UPI / Online Collected</div>
+          <div style="font-size: 1.3rem; font-weight: 700; color: var(--cyber-cyan);">₹{{ "%.2f"|format(daily.upi_revenue or 0.0) }}</div>
+        </div>
+        <div>
+          <div style="font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase;">Card Payments</div>
+          <div style="font-size: 1.3rem; font-weight: 700; color: var(--cyber-purple);">₹{{ "%.2f"|format(daily.card_revenue or 0.0) }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Monthly Revenue Section -->
+<div class="card">
+  <div class="card-header" style="flex-wrap: wrap; gap: 1rem;">
+    <div class="card-title">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+        <line x1="3" y1="10" x2="21" y2="10"></line>
+      </svg>
+      Monthly Revenue Summary (sp_get_monthly_report)
+    </div>
+
+    <!-- Month & Year Selector -->
+    <form method="GET" action="{{ url_for('reports') }}" style="display: flex; gap: 0.5rem; align-items: center;">
+      <select name="month" class="form-select" style="width: auto;">
+        {% for m in range(1, 13) %}
+          <option value="{{ m }}" {% if m == selected_month %}selected{% endif %}>Month {{ m }}</option>
+        {% endfor %}
+      </select>
+      <input type="number" name="year" value="{{ selected_year }}" class="form-control" style="width: 90px;" min="2020" max="2035">
+      <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+    </form>
+  </div>
+
+  <div class="card-body">
+    <div class="kpi-grid">
+      <div class="kpi-card cyan">
+        <div>
+          <div class="kpi-title">Total Monthly Revenue</div>
+          <div class="kpi-value">₹{{ "%.2f"|format(monthly.total_revenue or 0.0) }}</div>
+        </div>
+      </div>
+      <div class="kpi-card green">
+        <div>
+          <div class="kpi-title">Monthly Completed Sessions</div>
+          <div class="kpi-value">{{ monthly.completed_sessions_count or 0 }}</div>
+        </div>
+      </div>
+      <div class="kpi-card purple">
+        <div>
+          <div class="kpi-title">Monthly Usage Duration</div>
+          <div class="kpi-value">{{ monthly.total_usage_minutes or 0 }} <span style="font-size: 0.9rem;">mins</span></div>
+        </div>
+      </div>
+      <div class="kpi-card amber">
+        <div>
+          <div class="kpi-title">Monthly Service Orders</div>
+          <div class="kpi-value">₹{{ "%.2f"|format(monthly.service_revenue or 0.0) }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

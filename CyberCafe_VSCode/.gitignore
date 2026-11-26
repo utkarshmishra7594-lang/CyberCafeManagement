@@ -1,0 +1,8 @@
+# Local machine credentials cache (never commit or hardcode)
+.db_credentials.json
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.env

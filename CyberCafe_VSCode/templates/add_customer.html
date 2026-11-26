@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {% if is_edit %}Edit Customer #{{ customer.customer_id }}{% else %}Register Customer{% endif %} - CyberHub
+{% endblock %}
+
+{% block header_title %}
+  {% if is_edit %}Edit Customer Profile{% else %}Register New Customer{% endif %}
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="8.5" cy="7" r="4"></circle>
+        </svg>
+        {% if is_edit %}Update Customer #{{ customer.customer_id }}{% else %}Customer Registration Form{% endif %}
+      </div>
+      <a href="{{ url_for('customers') }}" class="btn btn-secondary btn-sm">&larr; Back to Customers</a>
+    </div>
+
+    <div class="card-body">
+      <form method="POST" class="needs-validation">
+        <div class="form-group">
+          <label class="form-label" for="name">Full Name <span style="color: var(--cyber-red);">*</span></label>
+          <input type="text" id="name" name="name" class="form-control" placeholder="e.g. Rahul Sharma" value="{{ customer.name if is_edit else '' }}" required autofocus>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="phone">Phone Number (Unique) <span style="color: var(--cyber-red);">*</span></label>
+          <input type="tel" id="phone" name="phone" class="form-control" placeholder="e.g. 9876543210 (10 digits)" value="{{ customer.phone if is_edit else '' }}" required>
+          <small style="color: var(--text-dim); font-size: 0.78rem;">Must be unique. Stored procedure handles duplicate checks.</small>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address (Optional)</label>
+          <input type="email" id="email" name="email" class="form-control" placeholder="e.g. rahul@example.com" value="{{ customer.email if is_edit and customer.email else '' }}">
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">
+            {% if is_edit %}Save Changes{% else %}Register Customer{% endif %}
+          </button>
+          <a href="{{ url_for('customers') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

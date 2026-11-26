@@ -1,0 +1,7 @@
+# Local machine credentials cache (never commit or hardcode)
+CyberCafe_VSCode/.db_credentials.json
+.db_credentials.json
+
+# Python bytecode
+__pycache__/
+*.pyc

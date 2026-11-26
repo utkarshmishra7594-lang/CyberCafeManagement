@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Invoice #SESS-{{ session.session_id }} - CyberHub{% endblock %}
+{% block header_title %}Session Billing Invoice{% endblock %}
+
+{% block content %}
+<div class="invoice-card">
+  <!-- Invoice Header -->
+  <div class="invoice-header">
+    <div>
+      <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Official Invoice</div>
+      <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--text-main); margin-top: 2px;">
+        #SESS-{{ session.session_id }}
+      </h2>
+      <div style="font-size: 0.82rem; color: var(--text-dim); margin-top: 4px;">
+        Date: {{ session.end_time.strftime('%Y-%m-%d %H:%M') if session.end_time else session.start_time.strftime('%Y-%m-%d %H:%M') }}
+      </div>
+    </div>
+    <div style="text-align: right;">
+      {% if payment and payment.payment_status == 'Paid' %}
+        <span class="badge badge-paid" style="font-size: 0.88rem; padding: 0.35rem 0.85rem;">
+          PAID via {{ payment.payment_method }}
+        </span>
+      {% else %}
+        <span class="badge badge-pending" style="font-size: 0.88rem; padding: 0.35rem 0.85rem;">
+          PAYMENT PENDING
+        </span>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Itemized Details Grid -->
+  <div class="invoice-grid">
+    <div>
+      <div class="invoice-item-title">Customer</div>
+      <div class="invoice-item-value">{{ session.customer_name }}</div>
+      <div style="font-size: 0.82rem; color: var(--text-muted);">{{ session.customer_phone }}</div>
+    </div>
+    <div>
+      <div class="invoice-item-title">Workstation Allocated</div>
+      <div class="invoice-item-value">{{ session.computer_name }}</div>
+      <div style="font-size: 0.82rem; color: var(--text-muted);">Rate: ₹{{ "%.2f"|format(session.hourly_rate) }}/hr</div>
+    </div>
+    <div>
+      <div class="invoice-item-title">Session Start Time</div>
+      <div class="invoice-item-value">{{ session.start_time.strftime('%H:%M:%S') if session.start_time else 'N/A' }}</div>
+    </div>
+    <div>
+      <div class="invoice-item-title">Session End Time</div>
+      <div class="invoice-item-value">{{ session.end_time.strftime('%H:%M:%S') if session.end_time else 'In Progress' }}</div>
+    </div>
+    <div>
+      <div class="invoice-item-title">Billed Usage Duration</div>
+      <div class="invoice-item-value">{{ session.duration_minutes }} Minutes</div>
+    </div>
+    <div>
+      <div class="invoice-item-title">Billing Formula</div>
+      <div class="invoice-item-value" style="font-size: 0.85rem; font-family: monospace;">
+        ({{ session.duration_minutes }} / 60) &times; ₹{{ "%.2f"|format(session.hourly_rate) }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Total Amount Display -->
+  <div class="invoice-total-box">
+    <div style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 4px;">
+      Total Amount Due
+    </div>
+    <div class="invoice-total-amount">₹{{ "%.2f"|format(session.total_amount) }}</div>
+  </div>
+
+  <!-- Payment Processing Section -->
+  {% if not payment or payment.payment_status != 'Paid' %}
+  <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 1.5rem;">
+    <h3 style="font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 1rem;">
+      Collect & Record Payment
+    </h3>
+    <form method="POST" action="{{ url_for('process_payment', session_id=session.session_id) }}">
+      <div class="form-row" style="margin-bottom: 1rem;">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="amount">Payment Amount (₹)</label>
+          <input type="number" step="0.50" min="0.50" id="amount" name="amount" class="form-control" value="{{ "%.2f"|format(session.total_amount) }}" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="payment_method">Payment Method</label>
+          <select id="payment_method" name="payment_method" class="form-select" required>
+            <option value="Cash">Cash</option>
+            <option value="UPI">UPI / QR Code</option>
+            <option value="Card">Debit / Credit Card</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-success" style="width: 100%;">
+        Confirm Payment Received (₹{{ "%.2f"|format(session.total_amount) }})
+      </button>
+    </form>
+  </div>
+  {% else %}
+  <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: var(--radius-md); padding: 1rem; text-align: center; margin-bottom: 1.5rem; color: #34d399; font-size: 0.9rem;">
+    <strong>Receipt Recorded:</strong> Payment of ₹{{ "%.2f"|format(payment.amount) }} successfully paid via {{ payment.payment_method }} on {{ payment.payment_time.strftime('%Y-%m-%d %H:%M') if payment.payment_time else 'recently' }}.
+  </div>
+  {% endif %}
+
+  <!-- Bottom Action Buttons -->
+  <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+    <button onclick="window.print()" class="btn btn-secondary btn-sm">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+        <rect x="6" y="14" width="12" height="8"></rect>
+      </svg>
+      Print Invoice
+    </button>
+    <a href="{{ url_for('sessions') }}" class="btn btn-secondary btn-sm">Back to Sessions</a>
+    <a href="{{ url_for('payments') }}" class="btn btn-secondary btn-sm">Payment Ledger</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Sessions - CyberHub Management{% endblock %}
+{% block header_title %}Workstation Sessions{% endblock %}
+
+{% block content %}
+<!-- Filter Pills -->
+<div class="filter-pills">
+  <a href="{{ url_for('sessions') }}" class="filter-pill {% if not selected_status %}active{% endif %}">All Sessions</a>
+  <a href="{{ url_for('sessions', status='Active') }}" class="filter-pill {% if selected_status == 'Active' %}active{% endif %}">Active (Running)</a>
+  <a href="{{ url_for('sessions', status='Completed') }}" class="filter-pill {% if selected_status == 'Completed' %}active{% endif %}">Completed</a>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 6 12 12 16 14"></polyline>
+      </svg>
+      Workstation Usage Sessions
+    </div>
+
+    <a href="{{ url_for('start_session') }}" class="btn btn-primary btn-sm">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+      </svg>
+      Start New Session
+    </a>
+  </div>
+
+  <div class="card-body" style="padding: 0;">
+    {% if sessions %}
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Session</th>
+            <th>Customer</th>
+            <th>Computer</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Duration</th>
+            <th>Amount</th>
+            <th>Session Status</th>
+            <th>Payment</th>
+            <th style="text-align: right;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in sessions %}
+          <tr>
+            <td><strong>#SESS-{{ s.session_id }}</strong></td>
+            <td>
+              <div style="font-weight: 600;">{{ s.customer_name }}</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted);">{{ s.customer_phone }}</div>
+            </td>
+            <td>
+              <span class="badge {% if s.session_status == 'Active' %}badge-occupied{% else %}badge-available{% endif %}">
+                {{ s.computer_name }}
+              </span>
+            </td>
+            <td>{{ s.start_time.strftime('%Y-%m-%d %H:%M') if s.start_time else 'N/A' }}</td>
+            <td>{{ s.end_time.strftime('%Y-%m-%d %H:%M') if s.end_time else '—' }}</td>
+            <td>
+              {% if s.session_status == 'Active' %}
+                <span style="color: var(--cyber-cyan);">Running</span>
+              {% else %}
+                {{ s.duration_minutes }} mins
+              {% endif %}
+            </td>
+            <td style="font-weight: 700; color: var(--cyber-cyan);">
+              ₹{{ "%.2f"|format(s.total_amount or s.estimated_amount or 0.0) }}
+            </td>
+            <td>
+              {% if s.session_status == 'Active' or s.status == 'Active' %}
+                <span class="badge badge-active">Active</span>
+              {% elif s.session_status == 'Completed' %}
+                <span class="badge badge-completed">Completed</span>
+              {% else %}
+                <span class="badge badge-maintenance">{{ s.session_status or s.status }}</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if s.payment_status == 'Paid' %}
+                <span class="badge badge-paid">Paid ({{ s.payment_method }})</span>
+              {% elif s.session_status == 'Completed' %}
+                <span class="badge badge-pending">Pending</span>
+              {% else %}
+                <span style="color: var(--text-dim); font-size: 0.8rem;">In Progress</span>
+              {% endif %}
+            </td>
+            <td style="text-align: right; white-space: nowrap;">
+              {% if s.session_status == 'Active' or s.status == 'Active' %}
+                <form method="POST" action="{{ url_for('end_session', session_id=s.session_id) }}" data-confirm="End this session now and generate billing invoice?" style="display: inline;">
+                  <button type="submit" class="btn btn-danger btn-sm">End Session</button>
+                </form>
+              {% else %}
+                <a href="{{ url_for('billing', session_id=s.session_id) }}" class="btn btn-secondary btn-sm">
+                  View Bill
+                </a>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 6 12 12 16 14"></polyline>
+      </svg>
+      <h4>No Sessions Found</h4>
+      <p>No records found. Add your first record or start a new session.</p>
+      <a href="{{ url_for('start_session') }}" class="btn btn-primary btn-sm">Start First Session</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
